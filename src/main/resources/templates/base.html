@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html
+  class="light"
+  lang="en"
+  th:fragment="parent(content,title,script)"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .toast {
+        background-color: #ffffff !important; /* Solid white background */
+        opacity: 1 !important; /* Ensure no transparency */
+       
+      }
+      .toast-success {
+        background-color: #02914c !important; /* Dark green */
+        color: #ffffff !important; /* White text for contrast */
+      }
+    </style>
+
+    <!-- font awesome link -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.css"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" data-th-href="@{'/css/output.css'}" />
+    <title th:replace="${title}">Contact Management</title>
+  </head>
+  <body class="dark:bg-gray-900 dark:text-white">
+    <!-- common header or navbar -->
+
+    <!-- if user  logged in then show this navbar using loggedInUser response -->
+    <div th:if="${loggedInUser}">
+      <div data-th-replace="~{user/user_navbar::user-navbar}"></div>
+    </div>
+
+    <!-- if user not logged in then show this navbar using loggedInUser response -->
+    <div th:unless="${loggedInUser}">
+      <div data-th-replace="~{navbar :: navbar}"></div>
+    </div>
+
+    <!-- main content  -->
+
+    <section data-th-replace="${content}"></section>
+
+    <script th:inline="javascript">
+      document.addEventListener("DOMContentLoaded", function () {
+        const toastMessage = /*[[${session.toastMessage}]]*/ "";
+        const toastType = /*[[${session.toastType}]]*/ ""; // 'success' or 'error'
+
+        if (toastMessage && toastType) {
+          toastr.options = {
+            closeButton: true,
+            debug: false,
+            newestOnTop: true,
+            progressBar: true,
+            positionClass: "toast-top-center",
+            preventDuplicates: true,
+            onclick: null,
+            showDuration: "300",
+            hideDuration: "1000",
+            timeOut: "5000",
+            extendedTimeOut: "1000",
+            showEasing: "swing",
+            hideEasing: "linear",
+            showMethod: "fadeIn",
+            hideMethod: "fadeOut",
+          };
+
+          if (toastType === "success") {
+            toastr.success(toastMessage);
+          } else if (toastType === "error") {
+            toastr.error(toastMessage);
+          }
+          // Clear session attributes after showing the toast
+          fetch("/clear-toast-attributes", { method: "POST" });
+        }
+      });
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <!-- flowbite cdn -->
+    <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
+    <script data-th-src="@{/js/script.js}"></script>
+  </body>
+</html>
